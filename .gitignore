@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+
+# Capture artifacts from harness runs: raw serial logs, frames, videos,
+# profiles. Regenerable, and the serial logs can contain whatever the device
+# happened to print — including network names.
+host-harness/measurements/
+host-harness/.videos/
+*.log
+
+# A real deploy spec holds Wi-Fi passwords. Only the example belongs here.
+deploy-spec.yaml
+xtenia-deploy.yaml
+
+# Unrelated to this project — a wrapper around a remote ollama endpoint that
+# happens to live in this directory on one machine.
+scripts/ollama_ops.sh

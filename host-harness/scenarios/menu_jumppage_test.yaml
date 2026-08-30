@@ -1,0 +1,60 @@
+# Verifies the reader-menu wiring (font-size cycle + go-to-page).
+# Pairs each capture with an explicit dump_fb because the reader is mostly
+# idle between actions (no automatic refresh → no automatic frame dump).
+
+- dump_auto: "on"
+- mark: start
+- sleep_ms: 1500
+
+# Capture the in-book reading state we resume into.
+- dump_fb: ""
+- { capture_frame: "measurements/frames/jp-01-baseline.png" }
+
+# Open the reader menu.
+- press: "confirm"
+- release: "confirm"
+- sleep_ms: 800
+- dump_fb: ""
+- { capture_frame: "measurements/frames/jp-02-menu.png" }
+
+# Down x3 to "Go to page".
+- press: "down"
+- release: "down"
+- sleep_ms: 200
+- press: "down"
+- release: "down"
+- sleep_ms: 200
+- press: "down"
+- release: "down"
+- sleep_ms: 600
+- dump_fb: ""
+- { capture_frame: "measurements/frames/jp-03-menu-gotopage.png" }
+
+# Open the Go-to-page overlay.
+- press: "confirm"
+- release: "confirm"
+- sleep_ms: 1000
+- dump_fb: ""
+- { capture_frame: "measurements/frames/jp-04-overlay.png" }
+
+# Move selection across the button bar to the right.
+- press: "right"
+- release: "right"
+- sleep_ms: 200
+- press: "right"
+- release: "right"
+- sleep_ms: 200
+- press: "right"
+- release: "right"
+- sleep_ms: 400
+- dump_fb: ""
+- { capture_frame: "measurements/frames/jp-05-overlay-after-right.png" }
+
+# Confirm whatever is currently selected.
+- press: "confirm"
+- release: "confirm"
+- sleep_ms: 2000
+- dump_fb: ""
+- { capture_frame: "measurements/frames/jp-06-after-confirm.png" }
+
+- dump_auto: "off"

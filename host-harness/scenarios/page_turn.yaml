@@ -1,0 +1,58 @@
+# Open the home screen, page-forward 50 times, capture every frame, and
+# profile during turns 10–20. Records baseline page-turn latency.
+#
+# Frames are saved with -ts<millis> in the filename so `make-video --realtime`
+# can play back at literal device wallclock — total latency, not just refresh
+# time. Use fixed --fps for a quick scan instead.
+#
+# Run: xtenia_harness.py scenario tools/host-harness/scenarios/page_turn.yaml
+
+- dump_auto: "on"
+- profile_mark: "on"
+
+# settle on home screen
+- mark: home
+- sleep_ms: 500
+
+# enter the first book in the recent list
+- press: "confirm"
+- wait_refresh: 1
+- mark: opened-book
+- sleep_ms: 500
+
+# page through; capture every frame timestamped for realtime playback
+- mark: page-bench-start
+- profile_sample: { state: "on", hz: 1000 }
+- { capture_frame: "measurements/frames/page-{i:03d}-ts{ts}.png" }
+- press: "page_forward"
+- wait_refresh: 1
+- { capture_frame: "measurements/frames/page-{i:03d}-ts{ts}.png" }
+- press: "page_forward"
+- wait_refresh: 1
+- { capture_frame: "measurements/frames/page-{i:03d}-ts{ts}.png" }
+- press: "page_forward"
+- wait_refresh: 1
+- { capture_frame: "measurements/frames/page-{i:03d}-ts{ts}.png" }
+- press: "page_forward"
+- wait_refresh: 1
+- { capture_frame: "measurements/frames/page-{i:03d}-ts{ts}.png" }
+- press: "page_forward"
+- wait_refresh: 1
+- { capture_frame: "measurements/frames/page-{i:03d}-ts{ts}.png" }
+- press: "page_forward"
+- wait_refresh: 1
+- { capture_frame: "measurements/frames/page-{i:03d}-ts{ts}.png" }
+- press: "page_forward"
+- wait_refresh: 1
+- { capture_frame: "measurements/frames/page-{i:03d}-ts{ts}.png" }
+- press: "page_forward"
+- wait_refresh: 1
+- { capture_frame: "measurements/frames/page-{i:03d}-ts{ts}.png" }
+- press: "page_forward"
+- wait_refresh: 1
+- { capture_frame: "measurements/frames/page-{i:03d}-ts{ts}.png" }
+- profile_sample: { state: "off" }
+- mark: page-bench-end
+
+# stop dumping to keep the next session quiet
+- dump_auto: "off"

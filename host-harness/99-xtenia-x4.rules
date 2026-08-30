@@ -1,0 +1,22 @@
+# Xteink X4 / Crosspoint family dev-harness (ESP32-C3 native USB JTAG/CDC)
+#
+# Matches the Espressif native USB-CDC vendor:product. Both the JTAG and
+# the CDC TTY interfaces appear under this VID:PID; the rule covers tty
+# subsystem so /dev/ttyACM<N> picks up the access grant.
+#
+# What it does:
+#   MODE="0666" — anyone on the box can read/write the port. Standard for
+#                 dev-board udev rules (Espressif ESP-IDF, Arduino, Saleae,
+#                 etc. all do this); the X4 is a developer tool, not a
+#                 privilege boundary. Avoids needing dialout group / a
+#                 fresh login / an active logind seat (uaccess won't help
+#                 from non-seat terminal sessions like tmux/screen/IDE).
+#   GROUP       — kept as dialout for ls -l readability.
+#   SYMLINK     — stable /dev/xteink path, regardless of ttyACM* numbering.
+#
+# Same VID:PID is shared by all ESP32-{S3,C3,C6,...} native USB. That's
+# fine for our use-case; if you also have a different ESP32-CDC device
+# you don't want auto-granted, narrow with `ATTRS{serial}=="<sn>"`.
+
+SUBSYSTEM=="tty", ATTRS{idVendor}=="303a", ATTRS{idProduct}=="1001", \
+  GROUP="dialout", MODE="0666", SYMLINK+="xteink"

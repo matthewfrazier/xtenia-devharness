@@ -1,0 +1,35 @@
+# Example xtenia-deploy spec. Copy to ~/.config/xtenia-deploy.yaml or wherever
+# you keep secrets, fill in real creds, and run:
+#
+#   tools/host-harness/xtenia-deploy.sh ~/.config/xtenia-deploy.yaml
+#
+# This deploys (flash firmware) + pushes (manifest of files) in one shot.
+# Doesn't break the runtime WiFi UI — it just prepopulates wifi.bin so you
+# don't have to re-enter the password via the on-screen keyboard after a
+# fresh flash.
+
+fork: snapix          # which fork dir under /home/ra/code/xtenia/
+env:  dev_harness     # which PIO env to build/flash
+
+# Optional. If present, generates /.snapix/wifi.bin and pushes it.
+wifi:
+  networks:
+    - ssid: "ChangeMe-1"
+      password: "hunter2"
+    - ssid: "ChangeMe-2"
+      password: "letmein"
+
+# Optional. List of local→remote file pairs to push to the SD card.
+files:
+  - local:  /tmp/literata-fonts/light-literata-body.theme
+    remote: /config/themes/light-literata-body.theme
+  - local:  /tmp/literata-fonts/literata-12/regular.epdfont
+    remote: /config/fonts/literata-12/regular.epdfont
+  - local:  /tmp/literata-fonts/literata-14/regular.epdfont
+    remote: /config/fonts/literata-14/regular.epdfont
+  - local:  /tmp/literata-fonts/literata-16/regular.epdfont
+    remote: /config/fonts/literata-16/regular.epdfont
+  - local:  /tmp/literata-fonts/literata-18/regular.epdfont
+    remote: /config/fonts/literata-18/regular.epdfont
+  - local:  /tmp/literata-fonts/literata-20/regular.epdfont
+    remote: /config/fonts/literata-20/regular.epdfont
