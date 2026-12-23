@@ -15,6 +15,28 @@ namespace xtenia {
 
 namespace {
 
+// Upstream firmware sets a 1 ms USB-CDC TX timeout so logging never blocks
+// without a host; one write() then returns short and binary blocks arrive
+// truncated (25,018 of 48,000 frame bytes on papyrix v1.38.2). Retry until the
+// block is out, but give up after kBlockTimeoutMs so an absent host cannot hang
+// the main loop. Raising the timeout globally was rejected: it slows every log line.
+constexpr uint32_t kBlockTimeoutMs = 2000;
+
+bool writeAll(Stream* tx, const uint8_t* p, size_t n) {
+  const uint32_t start = millis();
+  while (n > 0) {
+    const size_t w = tx->write(p, n);
+    if (w == 0) {
+      if (millis() - start > kBlockTimeoutMs) return false;
+      delay(1);
+      continue;
+    }
+    p += w;
+    n -= w;
+  }
+  return true;
+}
+
 #ifndef XTH_MINIMAL
 // 1 kHz sampling buffer. 256 entries * 8 bytes = 2 KB DRAM static.
 // Smaller than original 512 because most useful sessions flush within
@@ -419,16 +441,15 @@ void DevHarness::emitFrame(const uint8_t* fb, uint32_t fb_size, uint16_t w,
   if (!tx_ || !fb || fb_size == 0) return;
   uint32_t hash = crc32(fb, fb_size);
   uint32_t ts_ms = millis();
-  tx_->printf("F: w=%u h=%u bpp=1 bytes=%lu mode=%u ts=%lu hash=%08lx\n",
-              w, h, (unsigned long)fb_size, (unsigned)mode_hint,
-              (unsigned long)ts_ms, (unsigned long)hash);
-  // Native USB-CDC: write in 256-byte chunks to avoid TX buffer overruns.
-  constexpr size_t kChunk = 256;
-  for (uint32_t off = 0; off < fb_size; off += kChunk) {
-    size_t n = (fb_size - off < kChunk) ? (fb_size - off) : kChunk;
-    tx_->write(fb + off, n);
-  }
-  tx_->print("\nEND\n");
+  char hdr[112];
+  const int hn = snprintf(hdr, sizeof(hdr),
+                          "F: w=%u h=%u bpp=1 bytes=%lu mode=%u ts=%lu hash=%08lx\n",
+                          w, h, (unsigned long)fb_size, (unsigned)mode_hint,
+                          (unsigned long)ts_ms, (unsigned long)hash);
+  if (!writeAll(tx_, reinterpret_cast<const uint8_t*>(hdr), hn)) return;
+  if (!writeAll(tx_, fb, fb_size)) return;
+  static const char kEnd[] = "\nEND\n";
+  writeAll(tx_, reinterpret_cast<const uint8_t*>(kEnd), sizeof(kEnd) - 1);
 }
 
 void DevHarness::mark(const char* label, bool entering) {

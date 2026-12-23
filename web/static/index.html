@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Xtenia web harness</title>
+  <link rel="stylesheet" href="app.css">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <header>
+    <h1>Xtenia web harness</h1>
+    <div class="status">
+      <span id="conn-state" class="pill off">Not connected</span>
+      <span id="bridge-state" class="pill off">Remote control idle</span>
+    </div>
+  </header>
+
+  <p id="unsupported" class="notice" hidden>
+    This browser has no Web Serial. Use Chrome or Edge, from localhost or an https address.
+  </p>
+
+  <main>
+    <section class="panel" id="device-panel">
+      <h2>Device</h2>
+      <div class="row">
+        <button id="connect">Connect device</button>
+        <button id="disconnect" disabled>Disconnect</button>
+        <button id="ping" disabled>Ping</button>
+        <button id="info" disabled>Info</button>
+        <button id="reset" disabled>Restart device</button>
+      </div>
+      <div class="buttons" id="press-buttons">
+        <button data-btn="up" disabled>Up</button>
+        <button data-btn="down" disabled>Down</button>
+        <button data-btn="left" disabled>Left</button>
+        <button data-btn="right" disabled>Right</button>
+        <button data-btn="confirm" disabled>Confirm</button>
+        <button data-btn="back" disabled>Back</button>
+        <button data-btn="page_back" disabled>Page back</button>
+        <button data-btn="page_forward" disabled>Page forward</button>
+        <button data-btn="power" disabled>Power</button>
+      </div>
+      <form id="send-form" class="row">
+        <input id="send-line" type="text" placeholder="Raw command, e.g. ls /" autocomplete="off">
+        <button type="submit" disabled id="send">Send</button>
+      </form>
+    </section>
+
+    <section class="panel" id="screen-panel">
+      <h2>Screen</h2>
+      <div class="row">
+        <button id="capture" disabled>Capture screen</button>
+        <label><input type="checkbox" id="auto-dump" disabled> Capture on every refresh</label>
+        <label>Rotate
+          <select id="rotate">
+            <option value="0">0°</option>
+            <option value="90">90°</option>
+            <option value="180">180°</option>
+            <option value="270" selected>270°</option>
+          </select>
+        </label>
+        <a id="save-png" download="screen.png" hidden>Save PNG</a>
+      </div>
+      <canvas id="screen" width="480" height="800"></canvas>
+      <p id="frame-meta" class="meta"></p>
+    </section>
+
+    <section class="panel" id="flash-panel">
+      <h2>Flash firmware</h2>
+      <select id="build"></select>
+      <p id="build-meta" class="meta"></p>
+      <div class="row">
+        <button id="flash-app" disabled>Update app</button>
+        <button id="flash-full" disabled>Flash everything</button>
+      </div>
+      <progress id="flash-progress" max="100" value="0" hidden></progress>
+    </section>
+
+    <section class="panel" id="scenario-panel">
+      <h2>Automated test</h2>
+      <div class="row">
+        <input type="file" id="scenario-file" accept=".yaml,.yml,.json">
+        <button id="run-scenario" disabled>Run</button>
+      </div>
+      <textarea id="scenario-text" rows="8" placeholder="- press: down&#10;- wait_refresh: 1&#10;- dump_fb: &quot;&quot;&#10;- capture_frame: out=frames/page-{i:03d}.png"></textarea>
+    </section>
+
+    <section class="panel wide" id="log-panel">
+      <h2>Device log</h2>
+      <div class="row">
+        <label><input type="checkbox" id="hide-heap" checked> Hide heap lines</label>
+        <button id="clear-log">Clear</button>
+      </div>
+      <pre id="log"></pre>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
